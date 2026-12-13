@@ -37,6 +37,18 @@
 	background: var(--sheet);
 }
 
+/* The "Filter by" row, with "Sort by" at its end. */
+.listBar {
+	display: flex;
+	align-items: center;
+	gap: var(--space-md);
+}
+
+.filter {
+	flex: 1;
+	min-width: 0;
+}
+
 .status {
 	margin: 0;
 	color: var(--graphite);
@@ -247,6 +259,19 @@
 	white-space: nowrap;
 }
 
+/* When the drawing was last edited, under its name, on one line, so the card's
+   actions above it stay on the name's line. */
+.edited {
+	margin-top: calc(-1 * var(--space-sm));
+	padding-inline: var(--space-xs);
+	overflow: hidden;
+	color: var(--graphite);
+	font-size: var(--text-sm);
+	line-height: var(--leading-md);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .icon {
 	display: grid;
 	place-items: center;
@@ -270,9 +295,13 @@
    tall as the name row, so its background stays off the sheet's hover outline;
    the taller buttons overflow it evenly. */
 .actions {
+	/* The height of the line that says when the drawing was edited, which the
+	   actions leave free so they stay on the name's line. */
+	--edited-line: calc(var(--text-sm) * var(--leading-md));
+
 	position: absolute;
 	right: 0;
-	bottom: 0;
+	bottom: var(--edited-line);
 	display: flex;
 	align-items: center;
 	height: calc(var(--text-lg) * var(--leading-md));

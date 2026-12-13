@@ -13,12 +13,16 @@ import { TagToggles } from "../filter/TagToggles.tsx";
 import { filterDrawings } from "../filter/tag-filter.ts";
 import type { TagFilter } from "../filter/use-tag-filter.ts";
 import { PreviewImage } from "../PreviewImage.tsx";
+import { sortDrawings } from "../sort/drawing-order.ts";
+import { SortControl } from "../sort/SortControl.tsx";
+import type { DrawingOrderState } from "../sort/use-drawing-order.ts";
 import { DrawingTagsDialog } from "../tags/drawing-tags/DrawingTagsDialog.tsx";
 import { TagInkFilter } from "../tags/TagMark.tsx";
 import { TagTray } from "../tags/tray/TagTray.tsx";
 import type { TagChanges } from "../tags/use-tags.ts";
 import { shownCardTags } from "./card-tags.ts";
 import styles from "./DrawingList.module.css";
+import { editedLabel } from "./edited-label.ts";
 import { noMatchMessage } from "./no-match-message.ts";
 import { Scratchpads } from "./Scratchpads.tsx";
 import { type CardTask, cardTaskOf, useOpenTask } from "./use-open-task.ts";
@@ -31,6 +35,8 @@ type DrawingListProps = {
 	tagChanges: TagChanges;
 	/** The tag filter and the search, which `App` keeps while a drawing is open. */
 	filter: TagFilter;
+	/** The order of the drawings, which `App` keeps while a drawing is open. */
+	sort: DrawingOrderState;
 	onOpen: (id: string | null) => void;
 	onRename: (id: string, name: string) => void;
 	onDelete: (id: string) => void;
@@ -45,15 +51,16 @@ const CARD_TAGS = 3;
 
 /**
  * The landing page: the scratchpads, then every drawing in the tag filter that
- * matches the search, as a sheet with its preview, after a blank sheet that
- * starts a new scratchpad. A search or a filter hides the scratchpads, which
- * have neither a name nor tags to match.
+ * matches the search, in the chosen order, as a sheet with its preview and when
+ * it was last edited, after a blank sheet that starts a new scratchpad. A search
+ * or a filter hides the scratchpads, which have neither a name nor tags to match.
  */
 export function DrawingList({
 	drawings,
 	tags,
 	tagChanges,
 	filter,
+	sort,
 	onOpen,
 	onRename,
 	onDelete,
@@ -69,7 +76,10 @@ export function DrawingList({
 	const { page, refocus } = useTagRefocus();
 	const tagsButton = useRef<HTMLButtonElement>(null);
 	useFocusAfterDialog(tagging !== undefined, tagsButton);
-	const shown = filterDrawings(saved, filter.selectedTagIds, filter.query);
+	const shown = sortDrawings(
+		filterDrawings(saved, filter.selectedTagIds, filter.query),
+		sort.order,
+	);
 	const asked = filter.query.trim() !== "" || filter.selectedTagIds.length > 0;
 
 	// A question on a card the search or the filter hides would come back with it.
@@ -111,14 +121,19 @@ export function DrawingList({
 					<TagInkFilter />
 				</div>
 			</header>
-			<FilterRow
-				filter={filter}
-				onToggle={(tagId) => {
-					refocus(tagId);
-					toggleFilter(tagId);
-				}}
-				onClear={clearFilter}
-			/>
+			<div className={styles.listBar}>
+				<div className={styles.filter}>
+					<FilterRow
+						filter={filter}
+						onToggle={(tagId) => {
+							refocus(tagId);
+							toggleFilter(tagId);
+						}}
+						onClear={clearFilter}
+					/>
+				</div>
+				<SortControl order={sort.order} onChange={sort.setOrder} />
+			</div>
 			{!asked && (
 				<Scratchpads
 					drawings={drawings}
@@ -340,6 +355,7 @@ function DrawingCard({
 				<Sheet drawing={drawing} tagged={tagged} />
 				<span className={styles.name}>{name}</span>
 			</DrawingLink>
+			<span className={styles.edited}>{editedLabel(drawing)}</span>
 			{cardTags}
 			<span className={styles.actions}>
 				<button
