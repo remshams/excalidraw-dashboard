@@ -109,8 +109,9 @@ behavior that must keep working. Update the skill with
 
 ## Validation
 
-- After completing a task or feature, run `pnpm check`, `pnpm e2e` and the
-  changed-code mutation check `pnpm mutation` before handoff.
+- Run `pnpm check` before committing. After completing a task or feature, run
+  `pnpm check`, `pnpm e2e` and the changed-code mutation check `pnpm mutation`
+  before handoff.
 - `pnpm check` covers typecheck, Biome lint and formatting, the design-token
   check on CSS modules (Stylelint), Vitest, the production build and all Fallow
   gates (dead code, duplicates, architecture boundaries and health with a CRAP
