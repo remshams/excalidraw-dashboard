@@ -1,50 +1,49 @@
-# excalidraw-dashboard
+# AGENTS.md
 
-A self-hosted Excalidraw with a list of drawings. The React client embeds
-`@excalidraw/excalidraw` and autosaves each drawing to a small Hono server that
-stores scenes in SQLite (`node:sqlite`). Node >= 24 runs the server's TypeScript
-directly; only the client has a build step (Vite).
+excalidraw-dashboard is a self-hosted Excalidraw with a list of drawings, for one
+user. The React client embeds `@excalidraw/excalidraw` and autosaves each drawing
+to a small Hono server that stores scenes in SQLite (`node:sqlite`). Node >= 24
+runs the server's TypeScript directly; only the client has a build step (Vite).
 
 Run `pnpm dev` for the Vite dev server with the API behind its proxy. For
 production, run `pnpm build && pnpm start`; the server then serves the build and
 the API on `PORT` (default 3001) and stores the database in `DATA_DIR` (default
 `./data`).
 
-## Project context
-
-- One person uses the application. Design for that user, not for teams or shared
-  accounts.
-- Keep the project small and simple. Handle realistic failure modes only; avoid
-  speculative edge-case and race-condition hardening. If another tab changed a
-  drawing, asking the user to reload is acceptable.
-- Simple doesn't mean sloppy. The quality bar stays the same: correct behavior,
-  clear errors, tests and the checks below.
-
 ## Architecture documentation
 
 Start with [the architecture document](docs/architecture/architecture.md). Use the
 `architecture-docs` skill to change it, and update it in the same change when
-modules, dependencies, processes or external systems change. The
-[ADR index](docs/architecture/adr/README.md) records decisions.
+modules, dependencies, processes, external systems or the HTTP API change. The
+[ADR index](docs/architecture/adr/README.md) records decisions and explains when
+to add or supersede a record. `architecture.html` is generated from
+`architecture.md`; regenerate it in the same change and never edit it by hand.
+
+## General
+
+- Always apply the `unslop` skill when writing or editing any text (responses, code comments, docs, commit messages, etc.)
 
 ## Domain language
 
-Describe architecture in Domain-Driven Design terms. This applies to
-architecture documents, ADRs, issues, PR descriptions and explanations of the
-code.
+excalidraw-dashboard owns its data: drawings and tags live in its database and
+nowhere else. Keep this subset of Domain-Driven Design and no more
+([ADR 0009](docs/architecture/adr/0009-organize-code-by-feature.md)):
 - Use the project's ubiquitous language: the words the domain uses, such as
-  `drawing` and `scene`. Use the same word in code, docs and conversation, and
-  don't switch between synonyms for one concept.
-- Name the parts of the model by their DDD role. An entity keeps its identity as
-  its data changes. A value object is defined by its values and is immutable. An
-  aggregate is a cluster of objects that changes only through its root.
-- Call stateless domain logic that belongs to no single type a domain service,
-  and code that runs one use case an application service.
-- Call the boundary within which one model and its language stay consistent a
-  bounded context. The server code that stores drawings in SQLite is a
-  repository; keep SQL out of the rest of the model.
-- Use these terms to describe the code that exists. Don't add layers, interfaces
-  or folders just to match a DDD pattern; keeping the project small still wins.
+  `drawing`, `scratchpad`, `scene`, `preview`, `tag` and `tag filter`. Use the
+  same word in code, docs, UI text and conversation, and don't switch between
+  synonyms for one concept.
+- Organize code by feature, not by layer; see Code organization.
+- Parse a request body once, where it enters the server, into its request type
+  from `src/shared/` or a 400 that says why, and pass the typed value on.
+- Give a closed set of known states its own union type, such as `TagColor` or
+  `DrawingSummary` (a saved drawing or a scratchpad), instead of raw strings or
+  booleans.
+- Name what exists by its DDD role where it has one: drawings and tags are
+  entities and the roots of their aggregates, the scene and the preview are
+  value objects, and the server's stores are repositories that keep SQL out of
+  the rest of the code. Describe other modules by what they do. Don't add
+  layers, interfaces, mapping types or folders just to match a pattern; keeping
+  the project small wins.
 
 ## Code organization
 
@@ -90,21 +89,13 @@ code.
 
 ## Development
 
-Use pnpm. Run `pnpm check` before committing. It covers typecheck, Biome lint
-and formatting, the design-token check on CSS modules (Stylelint), Vitest, the
-production build and all Fallow gates (dead code, duplicates, architecture
-boundaries and health with a CRAP limit of 12 from fresh coverage). Run
-`pnpm format` to fix formatting.
+Keep the project small and simple. Handle realistic failure modes only; avoid
+speculative edge-case and race-condition hardening. See the Trust model section
+for local input. Simple doesn't mean sloppy: the quality bar stays the same,
+with correct behavior, clear errors, tests and the checks below.
 
-Mutation testing is optional locally: `pnpm mutation` checks changed code against
-`origin/main`, configurable through `MUTATION_BASE`; `pnpm mutation:all` reports
-the full score. The minimum score lives in the `mutation` script. Raise it as
-coverage improves; do not lower it to pass changes.
-
-Run `pnpm e2e` for the Playwright end-to-end tests. They build the client, start
-the server on port 3101 with a fresh database in `.e2e-data/`, and run in
-Chromium. Run `pnpm exec playwright install chromium` once before the first run.
-`pnpm check` doesn't run them; CI runs them in its own `e2e` job.
+Use pnpm. Run `pnpm format` to fix formatting. Run
+`pnpm exec playwright install chromium` once before the first `pnpm e2e`.
 
 To check a change in the running app by hand, use the `agent-browser` skill in
 `.agents/skills/`. It needs the `agent-browser` CLI on the `PATH`; install it once
@@ -114,6 +105,26 @@ per machine, for example with `mise use -g npm:agent-browser`, and run
 doesn't touch real drawings. Such a check doesn't replace an e2e test; add one for
 behavior that must keep working. Update the skill with
 `pnpm dlx skills update agent-browser`.
+
+## Validation
+
+- After completing a task or feature, run `pnpm check`, `pnpm e2e` and the
+  changed-code mutation check `pnpm mutation` before handoff.
+- `pnpm check` covers typecheck, Biome lint and formatting, the design-token
+  check on CSS modules (Stylelint), Vitest, the production build and all Fallow
+  gates (dead code, duplicates, architecture boundaries and health with a CRAP
+  limit of 12 from fresh coverage).
+- `pnpm e2e` runs the Playwright end-to-end tests. They build the client, start
+  the server on port 3101 with a fresh database in `.e2e-data/`, and run in
+  Chromium. `pnpm check` doesn't run them; CI runs them in its own `e2e` job.
+- `pnpm mutation` checks the mutants in changed code against `origin/main`,
+  configurable through `MUTATION_BASE`. The minimum score lives in the
+  `mutation` script. Raise it as coverage improves; do not lower it to pass
+  changes. A full run, `pnpm mutation:all`, is optional locally.
+- Treat type errors, lint and formatting findings, raw CSS values where a token
+  exists, failing tests, Fallow findings, CRAP scores above the limit and a
+  mutation score below the minimum as failures. Report any that cannot be
+  resolved.
 
 ## End-to-end tests
 
@@ -174,6 +185,26 @@ handled. Leave the label on after approval.
 - If CodeRabbit replies that the rate limit is exceeded, wait the stated time, then
   trigger the request again. Count from when its message was posted; the number in
   it does not count down.
+
+## Trust model
+
+excalidraw-dashboard serves one user on a machine and network they control, and
+has no login. Design for that user, not for teams or shared accounts
+([ADR 0007](docs/architecture/adr/0007-keep-the-project-small-and-trust-local-input.md)):
+- The configuration (`PORT`, `DATA_DIR`, the container setup) is set up properly.
+- The app is published only where everyone who can reach it may read and change
+  every drawing, such as a private network.
+- Only the user's own browser tabs change the data. If another tab changed a
+  drawing, asking the user to reload is acceptable.
+
+Do not add in-depth validation or defensive checks for local input: no
+permission probes, symlink hardening, rate limits or speculative race-condition
+handling. Validate only what the code needs in order to work, such as the shape
+of a request body and the tag rules in `src/shared/tags.ts`.
+
+Failures must still speak: show the user a short message that names what failed,
+such as a save, and answer a refused request with a status and a text that say
+why.
 
 ## Commits
 
