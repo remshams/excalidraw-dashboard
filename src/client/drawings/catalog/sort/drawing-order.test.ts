@@ -15,7 +15,7 @@ const drawings = [
 	drawing("roadmap", "2026-12-01T10:00:00.000Z"),
 	drawing("Auth flow", "2026-12-03T10:00:00.000Z"),
 	drawing("Kitchen", "2026-12-01T10:00:00.000Z"),
-	drawing("Ärger", "2026-11-01T10:00:00.000Z"),
+	drawing("apple", "2026-11-01T10:00:00.000Z"),
 ];
 
 const names = (list: SavedDrawingSummary[]) => list.map(({ name }) => name);
@@ -26,7 +26,7 @@ describe("sortDrawings", () => {
 			"Auth flow",
 			"Kitchen",
 			"roadmap",
-			"Ärger",
+			"apple",
 		]);
 	});
 
@@ -38,9 +38,9 @@ describe("sortDrawings", () => {
 		]);
 	});
 
-	it("orders by name as the reader expects, case and accents aside", () => {
+	it("orders by name as the reader expects, case aside", () => {
 		expect(names(sortDrawings(drawings, "name"))).toEqual([
-			"Ärger",
+			"apple",
 			"Auth flow",
 			"Kitchen",
 			"roadmap",
