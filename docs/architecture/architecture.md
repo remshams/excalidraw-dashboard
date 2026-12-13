@@ -400,6 +400,7 @@ rules in `src/shared/tags.ts` and the loaded tags, in the words the server would
 use. A change the client let through can still be refused, when another tab changed
 the tags. `api.ts` then throws an `ApiError` with the status and the server's text,
 and each answer has its own path:
+
 - A 400 or 409 shows the server's text in the form. On a 409 `use-tags` also reloads
   the list.
 - A 404 means the tag is gone. `use-tags` reloads the list and the tray goes back
@@ -682,6 +683,7 @@ types.
 ## Tests and quality gates
 
 Vitest runs three projects from [`vite.config.ts`](../../vite.config.ts):
+
 - `server` tests the API through `app.request` against an in-memory SQLite
   database, including the cascades when a tag or a drawing is deleted. Each
   route module has its own test file, and `app.test.ts` covers the API 404 and
@@ -709,6 +711,7 @@ requests.
 Playwright runs the end-to-end tests in [`e2e/`](../../e2e/) against the real
 application: the production build, the server, SQLite and Excalidraw in
 Chromium.
+
 - [`playwright.config.ts`](../../playwright.config.ts) builds the client and
   starts the server on port 3101 with `DATA_DIR=.e2e-data`. The folder is
   deleted before each run and kept afterwards for debugging. The tests share
