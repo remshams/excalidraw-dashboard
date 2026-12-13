@@ -32,14 +32,14 @@ existing module belong in commits and code review.
 Records 0005 to 0009 were written up on 2026-12-13 for decisions made while the
 project was first built; their Date is the date they were recorded.
 
-| Record                                                       | Title                                                                       | Status   |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------- | -------- |
-| [0001](0001-version-preview-urls.md)                         | Version preview URLs with their own timestamp                               | Accepted |
-| [0002](0002-number-schema-migrations.md)                     | Number schema migrations with `PRAGMA user_version`                         | Accepted |
-| [0003](0003-tag-tray-as-modal-dialog.md)                     | Show the Tags tray as an anchored modal dialog                              | Accepted |
-| [0004](0004-scratchpads-as-unnamed-drawings.md)              | Store scratchpads as drawings without a name, created on their first stroke | Accepted |
-| [0005](0005-record-architecture-decisions.md)                | Record architecture decisions                                               | Accepted |
-| [0006](0006-react-client-and-hono-server-on-sqlite.md)       | Build a React client and a Hono server that runs TypeScript on SQLite       | Accepted |
-| [0007](0007-keep-the-project-small-and-trust-local-input.md) | Keep the project small and trust local input                                | Accepted |
-| [0008](0008-quality-gates.md)                                | Gate changes with Biome, Stylelint, Fallow, mutants and end-to-end tests    | Accepted |
-| [0009](0009-organize-code-by-feature.md)                     | Organize code by feature with a small DDD subset                            | Accepted |
+| Record                                                       | Title                                                                    | Status   |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------ | -------- |
+| [0001](0001-version-preview-urls.md)                         | Version preview URLs with their own timestamp                            | Accepted |
+| [0002](0002-number-schema-migrations.md)                     | Number schema migrations with `PRAGMA user_version`                      | Accepted |
+| [0003](0003-tag-tray-as-modal-dialog.md)                     | Show the Tags tray as an anchored modal dialog                           | Accepted |
+| [0004](0004-scratchpads-as-unnamed-drawings.md)              | Scratchpads are drawings without a name, stored on their first stroke    | Accepted |
+| [0005](0005-record-architecture-decisions.md)                | Record architecture decisions                                            | Accepted |
+| [0006](0006-react-client-and-hono-server-on-sqlite.md)       | Build a React client and a Hono server that runs TypeScript on SQLite    | Accepted |
+| [0007](0007-keep-the-project-small-and-trust-local-input.md) | Keep the project small and trust local input                             | Accepted |
+| [0008](0008-quality-gates.md)                                | Gate changes with Biome, Stylelint, Fallow, mutants and end-to-end tests | Accepted |
+| [0009](0009-organize-code-by-feature.md)                     | Organize code by feature with a small DDD subset                         | Accepted |
