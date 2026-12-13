@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { SavedDrawingSummary } from "#shared/drawings.ts";
 import { searchByName } from "../../search.ts";
 import { useModalDialog } from "../dialog/use-modal-dialog.ts";
+import { byLastEdited } from "../sort/drawing-order.ts";
 
 export type SwitcherResult =
 	| { kind: "drawing"; drawing: SavedDrawingSummary }
@@ -20,7 +21,7 @@ function switcherResults(
 	query: string,
 ): SwitcherResult[] {
 	const found: SwitcherResult[] = searchByName(drawings, query)
-		.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+		.sort(byLastEdited)
 		.map((drawing) => ({ kind: "drawing", drawing }));
 	const name = query.trim();
 	const taken = drawings.some(
