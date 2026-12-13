@@ -568,7 +568,7 @@ sequenceDiagram
     App->>Editor: mount with key = drawing ID
     User->>Editor: draws
     Editor->>Scheduler: serialized scene on every change
-    Note over Scheduler: waits for a one second pause, skips unchanged scenes
+    Note over Scheduler: waits for a one second pause, skips scenes equal to the loaded or last saved one
     Scheduler->>Editor: save(scene)
     Editor->>Api: update scene
     Api->>Server: PUT /api/drawings/:id
@@ -609,7 +609,12 @@ leave before drawing, nothing was stored.
 saves. Going back to all drawings or leaving the page flushes a pending save,
 and reopening the drawing loads its scene again. Saves run one at a time: the
 server keeps whichever write lands last, so a newer scene waits for the save in
-flight.
+flight. Excalidraw fills in defaults when it loads a scene and writes the page's
+origin into it, so `Editor` serializes the stored scene once through
+Excalidraw's `restore` and the scheduler skips a scene equal to that. Opening a
+drawing the app saved, without changing it, then saves nothing and leaves
+`updatedAt`, and the drawing's place in the last edited order, alone. A scene
+from an older Excalidraw or a script can still differ and gets saved once.
 
 ```mermaid
 ---
@@ -740,6 +745,7 @@ Chromium.
   and the landing page with the browser's back button, a drawing surviving a
   reload, storing a preview when the user leaves a drawing or opens one that has
   none and showing it on the card, reopening a drawing right after leaving it,
+  opening a drawing without changing it leaving its edit time alone,
   following the system's dark mode, searching the drawings by name with the search
   still set after opening a drawing, and showing a failed save. The reload test reads the saved scene from the API, then
   selects all shapes in the editor to show the scene was loaded back. The
@@ -776,13 +782,17 @@ Chromium.
   filtering by a tag on a card and one in the tray, searching inside the filter,
   finding both still set after opening a drawing and returning, a reload that
   clears them, and filtering by keyboard alone with the pressed state of each tag.
+- [`drawing-order.spec.ts`](../../e2e/drawing-order.spec.ts) covers the drawing
+  order: the last edited drawing first by default, sorting by name, the order
+  still set after opening a drawing and returning, a reload that brings back the
+  default, and a rename that moves a drawing first.
 - [`app.spec.ts`](../../e2e/app.spec.ts) checks that the page names the
   Excalidraw logo as its icon and that the server serves it as an SVG.
 - Each test groups its actions and checks into `test.step` blocks, so the test
   and its report read as a scenario.
 - [`drawings-ui.ts`](../../e2e/drawings-ui.ts) holds the locators and user
-  actions for the drawings UI, including a card's tags, their dialog and the
-  "Filter by" row, and
+  actions for the drawings UI, including a card's tags, their dialog, the
+  "Filter by" row and the "Sort by" choice, and
   [`drawings-api.ts`](../../e2e/drawings-api.ts) creates and deletes drawings,
   stores scenes, assigns tags, and reads stored scenes, previews and summaries
   through the HTTP API. [`tags-api.ts`](../../e2e/tags-api.ts) creates, changes
