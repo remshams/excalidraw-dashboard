@@ -1,6 +1,12 @@
-# 0001: Version preview URLs with their own timestamp
+# 0001: version preview URLs with their own timestamp
 
-Status: accepted
+## Status
+
+Accepted
+
+## Date
+
+2026-11-03
 
 ## Context
 

@@ -1,6 +1,12 @@
-# 0003: Show the Tags tray as an anchored modal dialog
+# 0003: show the Tags tray as an anchored modal dialog
 
-Status: accepted
+## Status
+
+Accepted
+
+## Date
+
+2026-11-08
 
 ## Context
 
