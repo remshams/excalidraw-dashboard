@@ -63,8 +63,8 @@ flowchart TD
 
 Excalidraw's code is bundled into the client, so it isn't an external system.
 Its canvas fonts are not: no asset path is set, so Excalidraw loads them from
-esm.sh when the canvas shows text. The app has no login and trusts its one user and
-the network it runs on
+esm.sh when the canvas shows text. The app has no login and trusts its one user
+and the network it runs on
 ([ADR 0007](adr/0007-keep-the-project-small-and-trust-local-input.md)).
 
 The database holds every drawing and tag. A file copy of `DATA_DIR` is a
@@ -380,17 +380,18 @@ scratchpad being saved leaves the row at once. A save that answers without a
 name keeps the name the list has, since a drawing never loses its name.
 
 `tags/` holds the tag aggregate's part of the catalog. `use-tags` loads the tags
-once when `App` mounts and sorts them with `localeCompare`, as `use-drawings` sorts
-names, so a label such as "Ärger" sits with the A's and not after "Work". The
-**Tags** button next to the search opens `TagTray`, a native modal `<dialog>` below
-the button with a transparent backdrop, so the page stays in view but can't scroll
-([ADR 0003](adr/0003-tag-tray-as-modal-dialog.md)). The tray lists each tag with
-its colour and the number of drawings that carry it, which it counts from the
-drawing summaries. Its field finds tags through `find-tags`, which lists labels that
-start with the text first, then the rest. A status says when no tag has the text, when there are no tags yet or when they aren't
-loaded, and announces what a change did. Tab reaches one row, and the arrow keys
-move through the others with `grid-keys`. The tray ends above the window's foot, and
-in a short window its rows or its form scroll inside it.
+once when `App` mounts and sorts them with `localeCompare`, as `use-drawings`
+sorts names, so a label such as "Ärger" sits with the A's and not after "Work".
+The **Tags** button next to the search opens `TagTray`, a native modal
+`<dialog>` below the button with a transparent backdrop, so the page stays in
+view but can't scroll ([ADR 0003](adr/0003-tag-tray-as-modal-dialog.md)). The
+tray lists each tag with its colour and the number of drawings that carry it,
+which it counts from the drawing summaries. Its field finds tags through
+`find-tags`, which lists labels that start with the text first, then the rest. A
+status says when no tag has the text, when there are no tags yet or when they
+aren't loaded, and announces what a change did. Tab reaches one row, and the
+arrow keys move through the others with `grid-keys`. The tray ends above the
+window's foot, and in a short window its rows or its form scroll inside it.
 
 Each row's pencil, the **New tag** button and Enter on a text nothing matches swap
 the list for `TagForm`, which knows nothing of the tray, so another dialog can host
