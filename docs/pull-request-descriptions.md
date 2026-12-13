@@ -42,6 +42,7 @@ For a storage change, state whether existing databases migrate automatically and
 ## Risk
 
 Choose `small`, `medium`, or `high` and explain the rating in terms of what could fail and who would be affected. Diff size alone does not determine risk.
+
 - `small` fits a contained change with limited consequences and a straightforward revert, such as a documentation correction.
 - `medium` fits a behavior change that affects editing or several modules but has a practical recovery path.
 - `high` fits a change that could lose drawings, change the stored scene format, or require a difficult rollback.
@@ -53,6 +54,7 @@ End the section with the human review decision, for example "Human review: requi
 ## Evidence
 
 Show concrete before and after evidence that the change works.
+
 - For a visible UI change, add before and after screenshots when the environment can capture them. They are the strongest evidence.
 - Otherwise, show execution output: the test that failed before the change and passes after it, API responses, or log lines. Pseudocode is fine when the full test is long.
 
@@ -75,6 +77,7 @@ Keep this specific to the PR. "Check that a pending save is flushed when switchi
 When you open a PR, decide whether a maintainer has to review it before it merges. If so, add the `human review required` label, for example with `gh pr create --label "human review required"` or `gh pr edit <n> --add-label "human review required"`. The label is not a section of the description. Record the decision and its reason at the end of the Risk section.
 
 Add the label when any of these apply:
+
 - The risk is `medium` or `high`.
 - The PR changes how drawings are saved, renamed or deleted, or could lose drawing data.
 - The PR changes the stored scene format or the SQLite schema.
