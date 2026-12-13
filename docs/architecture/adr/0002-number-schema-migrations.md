@@ -1,6 +1,12 @@
-# 0002: Number schema migrations with `PRAGMA user_version`
+# 0002: number schema migrations with `PRAGMA user_version`
 
-Status: accepted
+## Status
+
+Accepted
+
+## Date
+
+2026-11-07
 
 ## Context
 

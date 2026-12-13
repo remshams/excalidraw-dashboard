@@ -1,8 +1,12 @@
-# 4. Scratchpads are drawings without a name, stored on their first stroke
+# 0004: scratchpads are drawings without a name, stored on their first stroke
 
 ## Status
 
 Accepted
+
+## Date
+
+2026-11-25
 
 ## Context
 
