@@ -322,6 +322,17 @@ export async function discardAllScratchpads(page: Page): Promise<void> {
 	await page.getByRole("button", { name: "Discard all" }).click();
 }
 
+async function submitNewName(
+	page: Page,
+	name: string,
+	newName: string,
+): Promise<void> {
+	await page
+		.getByRole("textbox", { name: `New name for ${name}` })
+		.fill(newName);
+	await page.keyboard.press("Enter");
+}
+
 export async function renameDrawing(
 	page: Page,
 	name: string,
@@ -331,10 +342,7 @@ export async function renameDrawing(
 	await drawingList(page)
 		.getByRole("button", { name: `Rename ${name}` })
 		.click();
-	await page
-		.getByRole("textbox", { name: `New name for ${name}` })
-		.fill(newName);
-	await page.keyboard.press("Enter");
+	await submitNewName(page, name, newName);
 }
 
 /** Renames the open drawing through its name in the editor's bar. */
@@ -344,10 +352,7 @@ export async function renameOpenDrawing(
 	newName: string,
 ): Promise<void> {
 	await page.getByRole("button", { name: `Rename ${name}` }).click();
-	await page
-		.getByRole("textbox", { name: `New name for ${name}` })
-		.fill(newName);
-	await page.keyboard.press("Enter");
+	await submitNewName(page, name, newName);
 }
 
 /** Deletes a drawing through its card and confirms the question. */
