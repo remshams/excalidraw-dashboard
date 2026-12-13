@@ -1,0 +1,76 @@
+.control {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+.words {
+	color: var(--graphite);
+}
+
+/* Two segments in one frame, like the Tags button. */
+.options {
+	display: inline-flex;
+	overflow: hidden;
+	border: var(--stroke-sm) solid var(--graphite);
+	border-radius: var(--radius-md);
+	background: var(--sheet);
+}
+
+.option {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xs);
+	padding: var(--space-xs) var(--space-sm);
+	font-family: var(--hand);
+	cursor: pointer;
+}
+
+.option + .option {
+	border-left: var(--stroke-sm) solid var(--graphite);
+}
+
+.option:hover {
+	background: var(--hover);
+}
+
+.option:has(:checked) {
+	background: var(--ink);
+	color: var(--sheet);
+}
+
+/* The radio is invisible and covers its segment, so a press anywhere on it
+   picks the order. The segment shows the focus ring, inside, as the frame clips
+   what lies outside it. */
+.option:has(:focus-visible) {
+	outline: var(--stroke-md) solid var(--selection);
+	outline-offset: -3px;
+}
+
+.radio {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+/* Small screens: the icons alone, so the tags keep the row. The labels stay for
+   screen readers and as tooltips. */
+@media (max-width: 40rem) {
+	.words,
+	.label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.option {
+		padding-inline: var(--space-xs);
+	}
+}
