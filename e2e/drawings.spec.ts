@@ -5,6 +5,7 @@ import {
 	storedPreviewType,
 	storedScene,
 	storedShapeTypes,
+	storedSummary,
 	storeSceneThroughApi,
 } from "./drawings-api.ts";
 import {
@@ -146,6 +147,38 @@ test("leaving a drawing stores its preview", async ({ page, request }) => {
 
 	await test.step(`${name}'s card shows the preview`, async () => {
 		await expectCardShowsPreview(page, request, name);
+	});
+});
+
+test("opening a drawing without changing it isn't an edit", async ({
+	page,
+	request,
+}) => {
+	const name = uniqueName("Unchanged");
+	let id = "";
+	let editedAt = "";
+
+	await test.step(`draw a rectangle in ${name} and go back to all drawings`, async () => {
+		await openApp(page);
+		id = await createDrawing(page, name);
+		await expect
+			.poll(() => storedShapeTypes(request, id))
+			.toEqual(["rectangle"]);
+		await goToAllDrawings(page);
+		await expect.poll(() => storedPreviewType(request, id)).toBe("image/png");
+		editedAt = (await storedSummary(request, id))?.updatedAt ?? "";
+	});
+
+	await test.step(`open ${name}, wait past the autosave delay and leave it`, async () => {
+		await openDrawingFromCard(page, name);
+		await expectDrawingOpen(page, name);
+		await page.waitForTimeout(1500);
+		await goToAllDrawings(page);
+		await page.waitForLoadState("networkidle");
+	});
+
+	await test.step(`${name} keeps its edit time`, async () => {
+		expect((await storedSummary(request, id))?.updatedAt).toBe(editedAt);
 	});
 });
 
