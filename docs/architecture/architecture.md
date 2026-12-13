@@ -1,11 +1,13 @@
 # excalidraw-dashboard architecture
 
 excalidraw-dashboard is a self-hosted Excalidraw for one user, with a list of
-named drawings and scratchpads. A React client embeds `@excalidraw/excalidraw` and autosaves
-each drawing to a small Hono server, which stores it in SQLite through
-`node:sqlite`. Node 24 runs the server's TypeScript directly; only the client
-has a build step ([ADR 0006](adr/0006-react-client-and-hono-server-on-sqlite.md)). Each drawing can have a preview image, whose URL carries a
-version ([ADR 0001](adr/0001-version-preview-urls.md)), and any number of tags.
+named drawings and scratchpads. A React client embeds `@excalidraw/excalidraw`
+and autosaves each drawing to a small Hono server, which stores it in SQLite
+through `node:sqlite`. Node 24 runs the server's TypeScript directly; only the
+client has a build step
+([ADR 0006](adr/0006-react-client-and-hono-server-on-sqlite.md)). Each drawing
+can have a preview image, whose URL carries a version
+([ADR 0001](adr/0001-version-preview-urls.md)), and any number of tags.
 Numbered migrations keep the database schema up to date
 ([ADR 0002](adr/0002-number-schema-migrations.md)). A new drawing starts as a
 scratchpad the server stores on its first stroke
@@ -62,7 +64,8 @@ flowchart TD
 Excalidraw's code is bundled into the client, so it isn't an external system.
 Its canvas fonts are not: no asset path is set, so Excalidraw loads them from
 esm.sh when the canvas shows text. The app has no login and trusts its one user and
-the network it runs on ([ADR 0007](adr/0007-keep-the-project-small-and-trust-local-input.md)).
+the network it runs on
+([ADR 0007](adr/0007-keep-the-project-small-and-trust-local-input.md)).
 
 The database holds every drawing and tag. A file copy of `DATA_DIR` is a
 consistent backup only while the server is stopped; a live backup uses SQLite's
@@ -201,9 +204,9 @@ feature, built around the `Drawing` aggregate. It has two modules:
 `catalog/` lists, filters, creates, renames, deletes and switches drawings and
 looks after tags, and `editor/` edits the open one and keeps its scene and
 preview saved. They don't import each other; both use `api.ts` at the root.
-`search.ts`, which finds drawings by a part of their name, sits
-at the root too, with `NameField`, which renames a drawing on its card and in
-the editor bar, and `icons`, the line icons of both modules and `App`. So does
+`search.ts`, which finds drawings by a part of their name, sits at the root
+too, with `NameField`, which renames a drawing on its card and in the editor
+bar, and `icons`, the line icons of both modules and `App`. So does
 `use-open-drawing-id.ts`, and `App` uses it to track the open drawing:
 `/drawings/<id>` opens a drawing, `/drawings/new` starts a scratchpad, and `/`
 opens none. `scratchpad.ts` holds what tells a scratchpad from a saved drawing,
@@ -383,9 +386,8 @@ names, so a label such as "Ärger" sits with the A's and not after "Work". The
 the button with a transparent backdrop, so the page stays in view but can't scroll
 ([ADR 0003](adr/0003-tag-tray-as-modal-dialog.md)). The tray lists each tag with
 its colour and the number of drawings that carry it, which it counts from the
-drawing summaries. Its field finds tags through `find-tags`, which lists
-labels that start with the text first, then the rest. A status
-says when no tag has the text, when there are no tags yet or when they aren't
+drawing summaries. Its field finds tags through `find-tags`, which lists labels that
+start with the text first, then the rest. A status says when no tag has the text, when there are no tags yet or when they aren't
 loaded, and announces what a change did. Tab reaches one row, and the arrow keys
 move through the others with `grid-keys`. The tray ends above the window's foot, and
 in a short window its rows or its form scroll inside it.
@@ -462,8 +464,8 @@ calls it, not `DrawingList`, so the filter and the search stay set while a drawi
 is open and come back with the landing page. Nothing stores them, so a reload
 clears them. The hook derives its tags from the loaded ones on each render, so a
 deleted tag leaves the filter and the row, and a renamed one shows its new label.
-In `tag-filter`, `filterDrawings` keeps the drawings that carry any
-selected tag and narrows them by name through `search.ts`. `newestFirst` orders the
+In `tag-filter`, `filterDrawings` keeps the drawings that carry any selected
+tag and narrows them by name through `search.ts`. `newestFirst` orders the
 tags of the "Filter by" row by `createdAt`, newest first, with the label breaking a
 tie. The order depends only on the loaded tags, so a tag moves only when a tag is
 created, which then comes first, or deleted.
