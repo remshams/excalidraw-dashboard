@@ -18,9 +18,27 @@ export function drawingCardLink(page: Page, name: string) {
 	return drawingList(page).getByRole("link", { name, exact: true });
 }
 
-/** The cards on the landing page, the blank sheet first. Each card reads as its name. */
+/**
+ * The links of the cards on the landing page, the blank sheet first. Each one
+ * reads as its drawing's name.
+ */
 export function drawingCards(page: Page) {
-	return drawingList(page).getByRole("listitem");
+	return drawingList(page).getByRole("listitem").getByRole("link");
+}
+
+/** Picks how the landing page orders the drawings: "Last edited" or "Name". */
+export async function sortDrawingsBy(
+	page: Page,
+	order: "Last edited" | "Name",
+): Promise<void> {
+	await sortOption(page, order).check();
+}
+
+/** An order in the landing page's "Sort by" choice. */
+export function sortOption(page: Page, order: "Last edited" | "Name") {
+	return page
+		.getByRole("radiogroup", { name: "Sort by" })
+		.getByRole("radio", { name: order });
 }
 
 /** The landing page's message about the search, such as that nothing matches. */
@@ -38,8 +56,11 @@ export async function searchDrawings(page: Page, query: string): Promise<void> {
 	await searchField(page).fill(query);
 }
 
-/** A drawing's card. Its rename and delete actions appear while it is hovered. */
-function drawingCard(page: Page, name: string) {
+/**
+ * A drawing's card, which also says when the drawing was last edited. Its rename
+ * and delete actions appear while it is hovered.
+ */
+export function drawingCard(page: Page, name: string) {
 	return drawingList(page)
 		.getByRole("listitem")
 		.filter({ has: page.getByRole("link", { name, exact: true }) });
