@@ -6,14 +6,16 @@ import type { DrawingSummary, ScratchpadSummary } from "#shared/drawings.ts";
 import type { Tag } from "#shared/tags.ts";
 import { scratchpadName } from "../../scratchpad.ts";
 import { useTagFilter } from "../filter/use-tag-filter.ts";
+import { useDrawingOrder } from "../sort/use-drawing-order.ts";
 import { DrawingList } from "./DrawingList.tsx";
 
-/** The landing page with a filter of its own, as `App` gives it one. */
+/** The landing page with a filter and an order of its own, as `App` gives it. */
 function FilteredList(
-	props: Omit<ComponentProps<typeof DrawingList>, "filter">,
+	props: Omit<ComponentProps<typeof DrawingList>, "filter" | "sort">,
 ) {
 	const filter = useTagFilter(props.tags);
-	return <DrawingList {...props} filter={filter} />;
+	const sort = useDrawingOrder();
+	return <DrawingList {...props} filter={filter} sort={sort} />;
 }
 
 const summary = (
@@ -60,6 +62,13 @@ const cards = () =>
 		"listitem",
 	);
 
+/** The names of the drawings' cards, in the order they show. */
+const shownNames = () =>
+	within(screen.getByRole("list", { name: "Drawings" }))
+		.queryAllByRole("link")
+		.map((link) => link.textContent)
+		.filter((name) => name !== "New drawing");
+
 /** The tags along the foot of a card's sheet, as they read. */
 const marksOf = (name: string) =>
 	screen.getByRole("toolbar", { name: `Tags of ${name}` }).textContent;
@@ -69,7 +78,45 @@ const previewOf = (name: string) =>
 	screen.getByRole("link", { name }).querySelector("img");
 
 describe("DrawingList", () => {
-	it("shows a blank sheet to start a drawing, then a card per drawing in the given order", () => {
+	describe("order", () => {
+		const edited = [
+			{ ...summary("1", "Plan"), updatedAt: "2026-12-01T09:00:00.000Z" },
+			{ ...summary("2", "Roadmap"), updatedAt: "2026-12-03T09:00:00.000Z" },
+			{ ...summary("3", "Garden"), updatedAt: "2026-11-20T09:00:00.000Z" },
+		];
+		const order = (name: string) =>
+			within(screen.getByRole("radiogroup", { name: "Sort by" })).getByRole(
+				"radio",
+				{ name },
+			);
+
+		it("shows the most recently edited drawing first", () => {
+			setup(edited);
+
+			expect(order("Last edited")).toBeChecked();
+			expect(shownNames()).toEqual(["Roadmap", "Plan", "Garden"]);
+		});
+
+		it("orders the drawings by name once the user picks Name", async () => {
+			const { user } = setup(edited);
+
+			await user.click(order("Name"));
+
+			expect(order("Name")).toBeChecked();
+			expect(shownNames()).toEqual(["Garden", "Plan", "Roadmap"]);
+		});
+
+		it("says when each drawing was last edited", () => {
+			setup(edited);
+
+			const plan = cards()[2];
+			expect(plan).toHaveTextContent(
+				`Edited ${new Date("2026-12-01T09:00:00.000Z").toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}`,
+			);
+		});
+	});
+
+	it("shows a blank sheet to start a drawing, then a card per drawing", () => {
 		setup();
 
 		expect(cards().map((card) => card.textContent)).toEqual([
@@ -725,11 +772,6 @@ describe("DrawingList", () => {
 				"button",
 				{ name: `Filter by ${label}` },
 			);
-		const shownNames = () =>
-			within(screen.getByRole("list", { name: "Drawings" }))
-				.queryAllByRole("link")
-				.map((link) => link.textContent)
-				.filter((name) => name !== "New drawing");
 		const search = () =>
 			screen.getByRole("searchbox", { name: "Search drawings" });
 
@@ -754,7 +796,7 @@ describe("DrawingList", () => {
 			await user.click(cardTag("Roadmap", "Work"));
 			await user.click(cardTag("Plan", "Home"));
 
-			expect(shownNames()).toEqual(["Plan", "Roadmap", "Garden plan"]);
+			expect(shownNames()).toEqual(["Garden plan", "Plan", "Roadmap"]);
 			expect(rowTag("Work")).toHaveAttribute("aria-pressed", "true");
 			expect(rowTag("Home")).toHaveAttribute("aria-pressed", "true");
 		});
@@ -818,7 +860,7 @@ describe("DrawingList", () => {
 
 			await user.click(cardTag("Roadmap", "Work"));
 
-			expect(shownNames()).toEqual(["Plan", "Garden plan"]);
+			expect(shownNames()).toEqual(["Garden plan", "Plan"]);
 			expect(rowTag("Work")).toHaveFocus();
 			expect(rowTag("Work")).toHaveAttribute("aria-pressed", "false");
 		});
