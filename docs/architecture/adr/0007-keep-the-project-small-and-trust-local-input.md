@@ -29,9 +29,9 @@ permission probes, symlink hardening, rate limits or speculative race-condition
 handling. Validate only what the code needs in order to work: the server checks
 the shape of each request body and the tag rules in `src/shared/tags.ts`, and
 refuses a body it can't use with a 400 that says why, or a 409 when its tag
-label or drawing ID is taken. A preview image gets a
-415 when it isn't a PNG and a 413 above its size limit. A scene has no size
-limit, because scenes with embedded images can be large.
+label or drawing ID is taken. A preview image gets a 415 when it isn't a PNG and
+a 413 above its size limit. A scene has no size limit, because scenes with
+embedded images can be large.
 
 Failures must still speak: show the user a short message that names what
 failed, such as a save, and return a status and text that say why.
