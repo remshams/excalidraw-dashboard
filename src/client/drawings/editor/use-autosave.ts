@@ -37,12 +37,15 @@ async function createScratchpad(
  * Saves the drawing's scene after each pause in editing, and right away when the
  * page is hidden or the editor closes. A new scratchpad (`isNew`) has no stored
  * drawing yet: its first save creates it, and only once the scene shows
- * something, so leaving it empty stores nothing.
+ * something, so leaving it empty stores nothing. `loadedScene` is the stored
+ * scene as the editor serializes it after loading; a scene equal to it isn't
+ * saved, so opening a drawing doesn't count as an edit.
  */
 export function useAutosave(
 	drawing: Drawing,
 	isNew: boolean,
 	callbacks: Callbacks,
+	loadedScene: string | null = drawing.scene,
 ) {
 	const latest = useRef(callbacks);
 	latest.current = callbacks;
@@ -78,7 +81,7 @@ export function useAutosave(
 				);
 			},
 			SAVE_DELAY_MS,
-			drawing.scene,
+			loadedScene,
 		),
 	);
 

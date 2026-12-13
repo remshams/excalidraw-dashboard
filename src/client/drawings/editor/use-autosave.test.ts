@@ -17,11 +17,15 @@ const drawing: Drawing = {
 };
 const savedSummary = { ...drawing, updatedAt: "2026-01-02T00:00:00.000Z" };
 
-const render = (isNew = false, opened: Drawing = drawing) => {
+const render = (
+	isNew = false,
+	opened: Drawing = drawing,
+	loadedScene?: string,
+) => {
 	const onSaved = vi.fn();
 	const onError = vi.fn();
 	const hook = renderHook(() =>
-		useAutosave(opened, isNew, { onSaved, onError }),
+		useAutosave(opened, isNew, { onSaved, onError }, loadedScene),
 	);
 	return { ...hook, onSaved, onError };
 };
@@ -45,6 +49,16 @@ describe("useAutosave", () => {
 
 		expect(saved).toEqual({ scene: "stored", summary: drawing });
 		expect(api.updateDrawing).not.toHaveBeenCalled();
+	});
+
+	it("doesn't save the scene as the editor loaded it", async () => {
+		const { result } = render(false, drawing, "loaded");
+
+		act(() => result.current.schedule("loaded", true));
+		const saved = await result.current.settle();
+
+		expect(api.updateDrawing).not.toHaveBeenCalled();
+		expect(saved).toEqual({ scene: "stored", summary: drawing });
 	});
 
 	it("saves the pending scene on settle and resolves with it", async () => {
