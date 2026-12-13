@@ -44,6 +44,10 @@ scratchpad the server stores on its first stroke
 - **Tag filter**: the tags the user selected on the landing page, in the order
   selected. A drawing matches when it carries any of them; no selected tag
   matches every drawing. The search narrows the matches by name.
+- **Drawing order**: how the landing page orders the drawings, by when they were
+  last edited, most recent first, or by name. `DrawingOrder` in
+  `catalog/sort/drawing-order.ts` names the two, and the page starts with the
+  last edited first.
 
 ## Context
 
@@ -70,7 +74,8 @@ and the network it runs on
 The database holds every drawing and tag. A file copy of `DATA_DIR` is a
 consistent backup only while the server is stopped; a live backup uses SQLite's
 `VACUUM INTO`. The browser stores nothing; the URL names the open drawing. The tag
-filter and the search live in the client's memory, so a reload clears them.
+filter, the search and the drawing order live in the client's memory, so a reload
+clears them.
 
 ## Processes
 
@@ -295,19 +300,19 @@ title: Modules of the catalog
 flowchart TD
     list["list/<br>The landing page: DrawingList with the drawings' cards and Scratchpads with the scratchpads' row"]:::group
     filter["filter/<br>The tag filter and the search, the Filter by row and the tag toggles"]:::group
+    sort["sort/<br>The drawing order, the Sort by control and the hook App keeps the order in"]:::group
     switcher["switcher/<br>Modal search that opens or creates a drawing"]:::group
     tags["tags/<br>Loads, finds, creates, changes and deletes the tags; changes a drawing's tags"]:::group
     previewImage["PreviewImage<br>src/client/drawings/catalog/PreviewImage.tsx<br>A drawing's preview, filtered in dark mode"]:::module
-    name["NameField<br>src/client/drawings/NameField.tsx<br>Edits a drawing name inline"]:::module
     confirm["DeleteConfirmation<br>src/client/drawings/catalog/DeleteConfirmation.tsx<br>Asks before a drawing is deleted or discarded"]:::module
     drawings["use-drawings<br>src/client/drawings/catalog/use-drawings.ts<br>Loads the list, applies changes, gives or takes off a tag, remembers deletes, forgets deleted tags"]:::module
     dialog["dialog/<br>What the modal dialogs share: the modal behaviour, the centred frame and the search line"]:::group
     link["DrawingLink<br>src/client/drawings/DrawingLink.tsx<br>Links to a drawing; a plain click opens it in place"]:::module
     api["api<br>src/client/drawings/api.ts<br>Calls the HTTP API"]:::module
     search["search<br>src/client/drawings/search.ts<br>Finds drawings by a part of their name"]:::module
-    list --> name & confirm & filter & link & previewImage & search & tags
+    list --> confirm & filter & sort & link & previewImage & search & tags
     filter --> search & tags
-    switcher --> dialog & previewImage & search
+    switcher --> dialog & previewImage & search & sort
     tags --> dialog & api
     previewImage --> api
     drawings --> api
@@ -338,16 +343,18 @@ flowchart TD
     tags --> api
 ```
 
-`list/` holds the landing page, `filter/` the tag filter, `switcher/` the quick
-switcher, `tags/` the tags and `dialog/` what the modal dialogs share: `use-modal-dialog`,
-`SearchLine`, a search field on a notebook line with no box, and
+`list/` holds the landing page, `filter/` the tag filter, `sort/` the drawing
+order, `switcher/` the quick switcher, `tags/` the tags and `dialog/` what the
+modal dialogs share: `use-modal-dialog`, `SearchLine`, a search field on a notebook line with no box, and
 `CentredDialog.module.css`, the frame of the quick switcher and the dialog for a
 drawing's tags: a sheet in the middle of the window over the dimmed page. Directly in `catalog/`
 stay `PreviewImage`, which the landing page and the quick switcher use,
 `use-drawings` for `App`, and `DeleteConfirmation`, which the landing page and
 the editor bar use to ask before deleting or discarding. The diagrams leave out `icons`, the line
 icons at the root of `drawings/` that `list/`, `switcher/`, `tags/`, `dialog/`,
-`DrawingTitle` and `App` take, since it depends on nothing.
+`sort/`, `DrawingTitle` and `App` take, since it depends on nothing. The catalog's
+diagram also leaves out `NameField`, which `list/` takes to rename a drawing or
+save a scratchpad, as the diagram of `drawings/` shows it.
 
 `tags/` has one folder per UI unit, each with its hook, CSS module and tests:
 `tray/` holds `TagTray` and `use-tag-tray`, `drawing-tags/` holds
@@ -357,8 +364,17 @@ dialog from the editor bar, and `form/` holds `TagForm` and
 `TagMark`, `NewTagButton`, `find-tags`, `grid-keys` and `tag-color-name`.
 
 `App` renders `DrawingList` with the list from `use-drawings`, the tags from
-`use-tags` and the filter from `use-tag-filter`. Above the drawings, `Scratchpads`
-shows the scratchpads, most recently edited first, each called after its place
+`use-tags`, the filter from `use-tag-filter` and the order from
+`use-drawing-order`. `SortControl` shows "Sort by" at the end of the "Filter by"
+row as two radio buttons, **Last edited** and **Name**, and on a small screen
+only their icons. `DrawingList` sorts the drawings the filter and the search
+let through with `sortDrawings`; drawings edited at the same time go by name.
+The quick switcher orders its rows with the same `byLastEdited`. `use-drawings`
+keeps no order of its own. Each card says under its name when the drawing was
+last edited. A save or a rename moves it up in the last edited order; a new tag
+or a new preview leaves it in place.
+
+Above the drawings, `Scratchpads` shows the scratchpads, most recently edited first, each called after its place
 in the row and when it was last edited. A scratchpad's card saves it under a name through `NameField`
 or discards it after `DeleteConfirmation`, and **Discard all** deletes every
 scratchpad after one question. While a search or a tag filter is set, the row is
@@ -380,7 +396,7 @@ scratchpad being saved leaves the row at once. A save that answers without a
 name keeps the name the list has, since a drawing never loses its name.
 
 `tags/` holds the tag aggregate's part of the catalog. `use-tags` loads the tags
-once when `App` mounts and sorts them with `localeCompare`, as `use-drawings`
+once when `App` mounts and sorts them with `localeCompare`, as the drawing order
 sorts names, so a label such as "Ärger" sits with the A's and not after "Work".
 The **Tags** button next to the search opens `TagTray`, a native modal
 `<dialog>` below the button with a transparent backdrop, so the page stays in
