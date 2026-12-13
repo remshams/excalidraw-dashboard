@@ -28,6 +28,7 @@ to add or supersede a record. `architecture.html` is generated from
 excalidraw-dashboard owns its data: drawings and tags live in its database and
 nowhere else. Keep this subset of Domain-Driven Design and no more
 ([ADR 0009](docs/architecture/adr/0009-organize-code-by-feature.md)):
+
 - Use the project's ubiquitous language: the words the domain uses, such as
   `drawing`, `scratchpad`, `scene`, `preview`, `tag` and `tag filter`. Use the
   same word in code, docs, UI text and conversation, and don't switch between
@@ -191,6 +192,7 @@ handled. Leave the label on after approval.
 excalidraw-dashboard serves one user on a machine and network they control, and
 has no login. Design for that user, not for teams or shared accounts
 ([ADR 0007](docs/architecture/adr/0007-keep-the-project-small-and-trust-local-input.md)):
+
 - The configuration (`PORT`, `DATA_DIR`, the container setup) is set up properly.
 - The app is published only where everyone who can reach it may read and change
   every drawing, such as a private network.
