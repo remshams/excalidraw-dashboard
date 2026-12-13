@@ -63,7 +63,10 @@ describe("useDrawings", () => {
 
 		act(() => result.current.replace({ ...drawing("s", []), name: null }));
 
-		expect(result.current.drawings.map(({ id }) => id)).toEqual(["s", "b"]);
+		expect(result.current.drawings.map(({ id }) => id).sort()).toEqual([
+			"b",
+			"s",
+		]);
 	});
 
 	it("doesn't add back a drawing it deleted when a late save answers", async () => {
@@ -198,7 +201,10 @@ describe("useDrawings", () => {
 		act(() => result.current.replace({ ...drawing("s", []), name: null }));
 		await act(async () => answer([drawing("b", [])]));
 
-		expect(result.current.drawings.map(({ id }) => id)).toEqual(["s", "b"]);
+		expect(result.current.drawings.map(({ id }) => id).sort()).toEqual([
+			"b",
+			"s",
+		]);
 	});
 
 	it("deletes every given drawing", async () => {

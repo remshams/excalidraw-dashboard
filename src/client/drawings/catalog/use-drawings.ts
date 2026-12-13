@@ -8,13 +8,10 @@ import {
 	updateDrawing,
 } from "../api.ts";
 
-// Scratchpads have no name and sort first; the landing page sorts them itself.
-const byName = (a: DrawingSummary, b: DrawingSummary) =>
-	(a.name ?? "").localeCompare(b.name ?? "", undefined, {
-		sensitivity: "base",
-	});
-
-/** Loads the drawing list and keeps it sorted by name across changes. */
+/**
+ * Loads the drawing list and keeps it current across changes. It keeps no order;
+ * each view sorts the drawings it shows.
+ */
 export function useDrawings(onError: (error: unknown) => void) {
 	const [drawings, setDrawings] = useState<DrawingSummary[]>([]);
 	const deletedIds = useRef(new Set<string>());
@@ -29,7 +26,7 @@ export function useDrawings(onError: (error: unknown) => void) {
 					const fresh = loaded.filter(
 						({ id }) => !known.has(id) && !deletedIds.current.has(id),
 					);
-					return [...fresh, ...current].sort(byName);
+					return [...fresh, ...current];
 				}),
 			onError,
 		);
@@ -54,22 +51,24 @@ export function useDrawings(onError: (error: unknown) => void) {
 						tagIds: listed.tagIds,
 					}
 				: summary;
-			return [...list.filter((d) => d !== listed), next].sort(byName);
+			return listed
+				? list.map((d) => (d === listed ? next : d))
+				: [...list, next];
 		});
 	};
 
 	const create = async (name: string) => {
 		const created = await createDrawing({ name });
-		setDrawings((list) => [...list, created].sort(byName));
+		setDrawings((list) => [...list, created]);
 		return created;
 	};
 
 	/** Gives the listed drawing the name `to` while it still has the name `from`. */
 	const swapName = (id: string, from: string | null, to: string | null) => {
 		setDrawings((list) =>
-			list
-				.map((d) => (d.id === id && d.name === from ? { ...d, name: to } : d))
-				.sort(byName),
+			list.map((d) =>
+				d.id === id && d.name === from ? { ...d, name: to } : d,
+			),
 		);
 	};
 
