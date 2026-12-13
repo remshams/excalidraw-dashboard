@@ -1,6 +1,6 @@
 # GitHub issues
 
-Follow this guide when creating or updating a GitHub issue. Apply the `unslop` skill to the title and body before publishing.
+Follow this guide when creating or updating a GitHub issue for excalidraw-dashboard. Apply the `unslop` skill to the title and body before publishing.
 
 ## Opening summary
 
@@ -8,15 +8,15 @@ Start every issue body with a short paragraph summarizing the problem or request
 
 For example, "Renaming a drawing while its editor is open resets unsaved strokes. Keep the editor state when only the name changes."
 
-Add supporting details after the summary as needed. For a bug, include reproduction steps, actual behavior, and expected behavior. For a feature, describe the intended behavior and how to verify it. Distinguish confirmed facts from assumptions.
+Add supporting details after the summary as needed. For a bug, include the reproduction steps, the browser, actual behavior, expected behavior and any error message or server log line. For a feature, describe the intended behavior and how to verify it. Distinguish confirmed facts from assumptions, especially about how Excalidraw or the browser behaves.
 
 ## Labels
 
-Assign at least one relevant GitHub label to every issue. Check the repository's existing labels and select those that match the work, such as a bug, feature, or documentation label if available. Apply labels through GitHub's issue metadata; mentioning them in the body does not assign them.
+Assign at least one relevant GitHub label to every issue. Check the repository's existing labels and select those that match the work, such as `bug`, `enhancement` or `documentation`. Apply labels through GitHub's issue metadata; mentioning them in the body does not assign them.
 
 ## Affected modules
 
-Include an "Affected modules" section. Use the module names in the [architecture document](architecture/architecture.md) and list each affected module when you can identify it. Briefly explain its connection to the issue.
+Include an "Affected modules" section. Use the module names in the [architecture document](architecture/architecture.md) and list each affected module when you can identify it. Briefly explain its connection to the issue. Include the affected part of the HTTP API, such as an endpoint, a field or a status code, where relevant.
 
 For example, a lost-save issue might list `src/client/drawings/` for the save scheduler and `src/server/` for the update endpoint. Check the code before treating either as a confirmed cause.
 
@@ -28,3 +28,4 @@ If the impact is uncertain, say "Unknown" and describe what needs investigation.
 - Assign at least one relevant repository label.
 - List affected modules, or explain why they are unknown or none apply.
 - Apply the `unslop` skill to the title and body, removing filler and keeping concrete details.
+- Leave credentials, tokens and the content of private drawings out of the body.
