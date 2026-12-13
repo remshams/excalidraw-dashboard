@@ -4,6 +4,7 @@ import type { Tag } from "#shared/tags.ts";
 import styles from "./App.module.css";
 import { useTagFilter } from "./drawings/catalog/filter/use-tag-filter.ts";
 import { DrawingList } from "./drawings/catalog/list/DrawingList.tsx";
+import { useDrawingOrder } from "./drawings/catalog/sort/use-drawing-order.ts";
 import { QuickSwitcher } from "./drawings/catalog/switcher/QuickSwitcher.tsx";
 import {
 	switcherShortcutHint,
@@ -24,8 +25,9 @@ import { useColorScheme } from "./use-color-scheme.ts";
 
 /**
  * The whole client: the landing page at `/`, or the open drawing below its bar, and
- * the error banner for failed requests. It holds the drawings, the tags and the tag
- * filter, so they outlive switching between the two views.
+ * the error banner for failed requests. It holds the drawings, the tags, the tag
+ * filter and the order of the drawings, so they outlive switching between the two
+ * views.
  */
 export function App() {
 	const [error, setError] = useState<string | null>(null);
@@ -55,9 +57,10 @@ export function App() {
 		wasDeleted,
 	} = useDrawings(showError);
 	const { tags, changes: tagChanges } = useTags(showError, forgetTag);
-	// Here rather than in the landing page, so the filter and the search stay set
-	// while a drawing is open.
+	// Here rather than in the landing page, so the filter, the search and the
+	// order stay set while a drawing is open.
 	const filter = useTagFilter(tags);
+	const sort = useDrawingOrder();
 	const createAndOpen = (name: string) =>
 		create(name).then((created) => openDrawing(created.id), showError);
 	const renameDrawing = (id: string, name: string) =>
@@ -100,6 +103,7 @@ export function App() {
 						tags={tags}
 						tagChanges={tagChanges}
 						filter={filter}
+						sort={sort}
 						onOpen={openDrawing}
 						onRename={renameDrawing}
 						onDelete={deleteDrawing}
