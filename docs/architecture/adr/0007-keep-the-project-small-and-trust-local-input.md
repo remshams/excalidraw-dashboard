@@ -17,6 +17,7 @@ their own tabs, would make the code much larger than its job and harder to test.
 ## Decision
 
 The app assumes good user and operator behavior:
+
 - The configuration (`PORT`, `DATA_DIR`, the container setup) is set up properly.
 - The app is published only where everyone who can reach it may read and change
   every drawing, such as a private network.
