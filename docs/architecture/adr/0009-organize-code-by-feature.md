@@ -45,5 +45,4 @@ Don't add layers, interfaces, mapping types or folders just to match a pattern.
 
 A feature's code sits in one folder, and the module diagrams show the
 dependency rule directly. The compiler catches an unknown tag colour or a
-scratchpad used where a saved drawing is needed. Modules such as the search or
-the tag filter are described by what they do, not by a DDD role.
+scratchpad used where a saved drawing is needed.
