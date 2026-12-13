@@ -4,7 +4,7 @@
 
 FROM node:24-slim AS base
 # The pnpm version CI uses.
-RUN corepack enable && corepack prepare pnpm@12.14.0 --activate
+RUN corepack enable && corepack prepare pnpm@12.29.0 --activate
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
 
