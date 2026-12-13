@@ -20,6 +20,7 @@ size. The other small projects keep a subset of DDD for the same reason.
 ## Decision
 
 Use this subset only:
+
 - **Feature split.** Code is grouped by feature, not by technical layer. In the
   client, `src/client/drawings/` holds the drawings feature, with `catalog/` and
   `editor/` inside it; each folder keeps its components, hooks, API calls and

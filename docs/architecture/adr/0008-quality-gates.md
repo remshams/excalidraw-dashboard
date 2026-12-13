@@ -20,6 +20,7 @@ every pull request.
 ## Decision
 
 `pnpm check` runs every gate except mutation and end-to-end tests:
+
 - `tsc` for the client, the server and the end-to-end tests.
 - Biome for lint and formatting, including the rule that imports `shared`
   through `#shared/*`.
