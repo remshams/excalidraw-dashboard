@@ -4,7 +4,9 @@ This directory holds excalidraw-dashboard's architecture decisions. Each record
 is one Markdown file named `NNNN-kebab-title.md`, numbered in decision order. Use
 the [template](template.md), with five sections: Status, Date, Context, Decision
 and Consequences. A record may add an Alternatives section before Consequences.
-No front matter is needed.
+No front matter is needed. ADRs 0002 and 0003 predate the template and have no
+Consequences section; as accepted records, they keep the sections they were
+written with.
 
 ## When to write a record
 
