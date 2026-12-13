@@ -22,12 +22,14 @@ on(scene change)
 Use for runtime control flow.
 
 ```text
-useAutosave
-  createSaveScheduler
-    flush
-      updateDrawing    (PUT /api/drawings/:id)
+<Editor> (src/client/drawings/editor/Editor.tsx)
+  useAutosave
+    createScratchpad     first save of a scratchpad
+      createDrawing      (POST /api/drawings)
+    updateDrawing        (PUT /api/drawings/:id)
   usePreview
-    savePreview        (PUT /api/drawings/:id/preview)
+    storePreview
+      savePreview        (PUT /api/drawings/:id/preview)
 ```
 
 ## Component tree
@@ -36,10 +38,14 @@ Use for UI structure. Include the state and module boundaries that matter.
 
 ```text
 <App> (src/client/App.tsx)
-  <DrawingList> (catalog/list/)
-    useDrawings()
-    <FilterRow> (catalog/filter/)
-    <DrawingTagsButton> (catalog/tags/drawing-tags/)
+  useDrawings()
+  useTagFilter()
+  <DrawingList> (drawings/catalog/list/)
+    <FilterRow> (drawings/catalog/filter/)
+    <Scratchpads>
+    <DrawingCard>
+      <NameField> (drawings/)
+      <DeleteConfirmation> (drawings/catalog/)
 ```
 
 ## File tree
@@ -72,40 +78,38 @@ sequenceDiagram
 
 Use a `diff` block when the point is what changes and the surrounding shape already exists. Give the diff the shape of the topic: a component tree, a file tree, a call tree, control flow, or an API contract.
 
-A component change:
+A component change, here a hypothetical button that duplicates a drawing:
 
 ```diff
  <DrawingList>
    <FilterRow>
    <DrawingCard>
      <NameField />
-+    <DrawingTagsButton />
++    <DuplicateButton />
+     <DeleteConfirmation />
 ```
 
-A file layout change:
+A file layout change, as when the tag filter was added:
 
 ```diff
  src/client/drawings/catalog/
- ├── list/
 +├── filter/
 +│   └── tag-filter.ts    # keeps drawings that carry a selected tag
+ ├── list/
  └── tags/
 ```
 
-A call tree change:
+A call tree change, here a hypothetical retry after a failed save:
 
 ```diff
  useAutosave
-   createSaveScheduler
-     flush
--      updateDrawing
-+      if the drawing is stored
-+        updateDrawing
-+      else
-+        createDrawing
+   updateDrawing
+-    on failure: show the error
++    on a network failure: retry once
++    on another failure: show the error
 ```
 
-An API contract change:
+An API contract change, as when drawings got tags:
 
 ```diff
  GET /api/drawings
