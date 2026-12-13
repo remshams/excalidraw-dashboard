@@ -10,7 +10,7 @@ export type ScratchpadTask = "save" | "discard";
  * The one question the landing page asks, if any: a drawing's card, a
  * scratchpad's card, or the scratchpads' row before discarding them all.
  */
-export type OpenTask =
+type OpenTask =
 	| { kind: CardTask; id: string }
 	| { kind: ScratchpadTask; id: string }
 	| { kind: "discard-all" }
