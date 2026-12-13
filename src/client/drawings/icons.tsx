@@ -79,3 +79,21 @@ export function CheckIcon() {
 		</svg>
 	);
 }
+
+export function ClockIcon() {
+	return (
+		<svg aria-hidden="true" {...iconProps}>
+			<circle cx="12" cy="12" r="8" />
+			<path d="M12 7.5V12l3 2" />
+		</svg>
+	);
+}
+
+export function SortByNameIcon() {
+	return (
+		<svg aria-hidden="true" {...iconProps}>
+			<path d="M4 10l2.5-6L9 10M4.8 8h3.4M4 14h5l-5 6h5" />
+			<path d="M17 4v16M14 17l3 3 3-3" />
+		</svg>
+	);
+}
