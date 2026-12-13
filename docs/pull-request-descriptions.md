@@ -18,7 +18,7 @@ Read the [pull request visuals guide](pull-request-visuals.md) for an example of
 
 ## Architecture impact
 
-Use the module names in the [architecture document](architecture/architecture.md). Include a table with one row for each affected module. Describe changes to its responsibilities, dependencies, contracts, or communication with other components.
+Use the module names in the [architecture document](architecture/architecture.md). Include a table with one row for each affected module. Describe changes to its responsibilities, dependencies, contracts, or communication with other modules. Include affected parts of the HTTP API, such as endpoints, fields or status codes, where relevant.
 
 The following rows illustrate a hypothetical change that adds a drawing thumbnail.
 
@@ -27,7 +27,7 @@ The following rows illustrate a hypothetical change that adds a drawing thumbnai
 | `src/shared/` | Added `thumbnail` to `DrawingSummary`. | Client and server share the expanded contract.   |
 | `src/server/` | Stores and returns the thumbnail.      | The list endpoint returns more data per drawing. |
 
-If no module changes, keep the table and use a single row stating that, with the actual scope, such as documentation or tooling. Link any updated architecture documentation or ADRs. Do not claim an ownership or dependency change when the PR only updates behavior inside an existing boundary.
+If no module changes, keep the table and use a single row stating that, with the actual scope, such as documentation or tooling. Link any updated architecture documentation or ADRs. Do not claim an ownership or dependency change when the PR only updates behavior inside an existing module.
 
 ## Important decisions
 
@@ -47,7 +47,7 @@ Choose `small`, `medium`, or `high` and explain the rating in terms of what coul
 - `medium` fits a behavior change that affects editing or several modules but has a practical recovery path.
 - `high` fits a change that could lose drawings, change the stored scene format, or require a difficult rollback.
 
-Name the main failure case, the validation that reduces the risk, and any remaining uncertainty. Explain recovery steps when reverting the commit alone would not restore service or data.
+Name the main failure case, the validation that reduces the risk, and any remaining uncertainty. Explain recovery steps when reverting the commit alone would not restore the previous behavior or the stored drawings.
 
 End the section with the human review decision, for example "Human review: required, because the change alters the stored scene format." See [Human review label](#human-review-label).
 
@@ -56,15 +56,15 @@ End the section with the human review decision, for example "Human review: requi
 Show concrete before and after evidence that the change works.
 
 - For a visible UI change, add before and after screenshots when the environment can capture them. They are the strongest evidence.
-- Otherwise, show execution output: the test that failed before the change and passes after it, API responses, or log lines. Pseudocode is fine when the full test is long.
+- Otherwise, show execution output: the test that failed before the change and passes after it, API responses, or log lines. Pseudocode is fine when the full test is long. Never paste the content of private drawings; use test data.
 
 For a change with no observable behavior, such as documentation or a refactor, say so and point to the validation below.
 
 ## Validation and CI
 
-List the CI jobs or steps executed for the current PR revision and their results, including test, lint, Fallow and mutation jobs where applicable. Link the CI runs so reviewers can inspect failures or warnings. Report local checks separately, with the commands and results, so reviewers can tell which checks CI has confirmed. Run `pnpm check` before committing; report `pnpm mutation` separately if run.
+List the CI jobs executed for the current PR revision and their results: `test`, `lint`, `fallow`, `e2e`, `mutation` (changed code) and `ci-success`. Link the CI runs so reviewers can inspect failures or warnings. Report local checks separately, with the commands and results, so reviewers can tell which checks CI has confirmed. The local checks are listed in the Validation section of `AGENTS.md`.
 
-For each skipped step, name it and explain why it is unnecessary for this PR's scope. For example, mutation checks can be skipped for a documentation-only change because it cannot affect production behavior, tests, or build inputs. If a required check could not run because of a missing tool, platform, or another blocker, state that limitation and what remains unverified. Mark pending checks as pending and update the description when they finish.
+For each skipped step, name it and explain why it is unnecessary for this PR's scope. For example, mutation checks find no mutants in a documentation-only change because it touches no TypeScript code. If a required check could not run because of a missing tool, platform, or another blocker, state that limitation and what remains unverified. Say whether new behavior was checked in the running app or only in unit tests. Mark pending checks as pending and update the description when they finish.
 
 ## Review focus
 
@@ -83,8 +83,9 @@ Add the label when any of these apply:
 - The PR changes the stored scene format or the SQLite schema.
 - The PR changes the HTTP API contract shared between client and server.
 - The PR changes dependencies, CI, the quality gates or how the server is built and started.
-- The PR records a new architecture decision or changes module boundaries.
+- The PR adds an architecture decision record or changes module boundaries.
+- New behavior rests on Excalidraw or browser behavior nobody has checked in the running app.
 
-Leave the label off for `small` changes with no behavior change, such as documentation, test-only changes, formatting or refactors that keep the API contract. If you are unsure, add it.
+Leave the label off only when none of the triggers above apply, for `small` changes with no behavior change, such as documentation, test-only changes, formatting or refactors that keep the API contract. If you are unsure, add it.
 
 Decide again when the scope changes, and add or remove the label to match.
