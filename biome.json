@@ -23,6 +23,9 @@
 		"enabled": true,
 		"rules": {
 			"preset": "recommended",
+			"correctness": {
+				"useImportExtensions": "error"
+			},
 			"style": {
 				"noExcessiveLinesPerFile": {
 					"level": "error",
@@ -33,8 +36,16 @@
 					"options": {
 						"patterns": [
 							{
-								"group": ["../**/shared/**"],
+								"group": ["../**/shared/**", "!../src/**"],
 								"message": "Import shared through the #shared alias, such as #shared/tags.ts."
+							},
+							{
+								"group": ["../**/client/**", "../**/server/**", "!../src/**"],
+								"message": "The client and the server never import each other. Move code both need to src/shared."
+							},
+							{
+								"group": ["../src/**"],
+								"message": "E2E tests import nothing from src. Use the app through its UI or HTTP API, with the helpers in e2e."
 							}
 						]
 					}
