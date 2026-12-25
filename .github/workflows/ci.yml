@@ -49,6 +49,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm lint:css
+      - run: pnpm lint:agents
       - run: pnpm format:check
 
   fallow:

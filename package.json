@@ -20,6 +20,7 @@
 		"typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.server.json && tsc -p tsconfig.e2e.json",
 		"lint": "biome lint .",
 		"lint:css": "stylelint \"src/**/*.module.css\"",
+		"lint:agents": "test \"$(wc -w < AGENTS.md)\" -lt 500 || { echo 'AGENTS.md must stay under 500 words, because every agent session loads it. Put the rule into a check whose message names the fix, or remove lines that agents do not need.' >&2; exit 1; }",
 		"format": "biome format --write .",
 		"format:check": "biome format .",
 		"coverage": "rm -rf coverage && vitest run --coverage",
@@ -30,7 +31,7 @@
 		"fallow": "pnpm coverage && pnpm fallow:dead-code && pnpm fallow:dupes && pnpm fallow:architecture && pnpm fallow:health",
 		"mutation": "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.mnemonicPrefix GIT_CONFIG_VALUE_0=false fallow mutation --changed-since \"${MUTATION_BASE:-origin/main}\" --min-score 80",
 		"mutation:all": "fallow mutation --all",
-		"check": "pnpm typecheck && pnpm lint && pnpm lint:css && pnpm format:check && pnpm test && pnpm build && pnpm fallow"
+		"check": "pnpm typecheck && pnpm lint && pnpm lint:css && pnpm lint:agents && pnpm format:check && pnpm test && pnpm build && pnpm fallow"
 	},
 	"dependencies": {
 		"@excalidraw/excalidraw": "^0.18.1",
