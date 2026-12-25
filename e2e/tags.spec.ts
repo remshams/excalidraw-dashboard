@@ -129,6 +129,7 @@ test("the tray fits a short window that can't scroll", async ({
 		const before = await tagTray(page).boundingBox();
 		await page.mouse.move(5, 5);
 		await page.mouse.wheel(0, 500);
+		// biome-ignore lint/plugin/fixed-wait: gives the tray time to move, to show that it doesn't
 		await page.waitForTimeout(100);
 		expect(await tagTray(page).boundingBox()).toEqual(before);
 	});
