@@ -47,6 +47,9 @@ export default {
 					"/^(hidden|dotted|dashed|solid|double|groove|ridge|inset|outset)$/",
 				],
 				disableFix: true,
+				message:
+					// biome-ignore lint/suspicious/noTemplateCurlyInString: the plugin fills these in.
+					'Use var() with a design token from src/client/styles.css instead of "${value}" for "${property}". If only this component needs the value, name it in a custom property in this module.',
 			},
 		],
 	},
