@@ -728,6 +728,12 @@ limit of 12. For health, `pnpm coverage` first writes
 `coverage/coverage-final.json`, which Fallow reads for the CRAP scores.
 [ADR 0008](adr/0008-quality-gates.md) records these gates.
 
+Biome also limits a file to 800 lines, or 1,500 in tests, and rejects a fixed
+wait in a test unless a comment gives the reason. The wait rule is a Biome plugin
+in [`lint/fixed-wait.grit`](../../lint/fixed-wait.grit). Stylelint rejects the
+`font` shorthand, which would get around the token check.
+[ADR 0010](adr/0010-limit-file-size-and-fixed-waits.md) records these rules.
+
 `pnpm mutation` runs mutation testing on changed code against `origin/main` and
 fails below the minimum score set in the `mutation` script. CI runs it on pull
 requests.
