@@ -2,15 +2,23 @@
  * Only checks that the CSS modules use the design tokens from
  * src/client/styles.css for colors, type, stroke widths and corner radii.
  * Biome lints and formats CSS otherwise. Spacing isn't checked: layout needs
- * one-off values. Neither are the font and text-decoration shorthands, whose
- * words include font families and line styles. Use the longhands font-size,
- * font-weight, line-height and text-decoration-color.
+ * one-off values. The font shorthand is rejected, because its words include font
+ * families and can't be checked; use font-size, font-weight and line-height. The
+ * text-decoration shorthand isn't checked, because its words include line
+ * styles; use text-decoration-color.
  */
 export default {
 	// The tokens are defined there.
 	ignoreFiles: ["src/client/styles.css"],
 	plugins: ["stylelint-declaration-strict-value"],
 	rules: {
+		"property-disallowed-list": [
+			["font"],
+			{
+				message:
+					"The font shorthand gets around the design token check. Set font-size, font-weight and line-height separately.",
+			},
+		],
 		"scale-unlimited/declaration-strict-value": [
 			[
 				"/^(color|background|background-color|fill|stroke|caret-color|accent-color)$/",
