@@ -172,6 +172,7 @@ test("opening a drawing without changing it isn't an edit", async ({
 	await test.step(`open ${name}, wait past the autosave delay and leave it`, async () => {
 		await openDrawingFromCard(page, name);
 		await expectDrawingOpen(page, name);
+		// biome-ignore lint/plugin/fixed-wait: shows that nothing is saved once the autosave delay has passed
 		await page.waitForTimeout(1500);
 		await goToAllDrawings(page);
 		await page.waitForLoadState("networkidle");
