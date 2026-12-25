@@ -36,5 +36,6 @@ more code to keep than a built-in rule.
 ## Consequences
 
 A long file, an unexplained wait or a `font` shorthand fails lint. The plugin
-matches calls by name, so it misses a wait behind a renamed import or a helper,
-and it can't judge whether a reason is good. Review covers those.
+matches the usual spellings of a call, so it misses others, such as a wait behind
+a renamed import or a helper, and it can't judge whether a reason is good. Review
+covers those.
