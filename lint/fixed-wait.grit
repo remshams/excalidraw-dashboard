@@ -6,10 +6,12 @@ language js
 
 or {
 	`$_.waitForTimeout($...)`,
-	`setTimeout($_, $delay)` where { $delay <: not `0` },
-	`$_.setTimeout($_, $delay)` where { $delay <: not `0` },
-	// setTimeout from node:timers/promises takes the delay first.
-	`setTimeout($delay)` where { $delay <: r"[1-9][0-9_]*" }
+	or {
+		`setTimeout($_, $delay, $...)`,
+		`$_.setTimeout($_, $delay, $...)`,
+		// setTimeout from node:timers/promises takes the delay first.
+		`await setTimeout($delay)`
+	} where { $delay <: not `0` }
 } as $wait where {
 	register_diagnostic(span=$wait, message="This test waits a fixed time. Wait for an event or a condition, or control the clock with vi.useFakeTimers() or vi.setSystemTime(). If the time itself is what the test needs, such as to show that nothing happens, put this comment on the line above: // biome-ignore lint/plugin/fixed-wait: <reason>", severity="error")
 }
