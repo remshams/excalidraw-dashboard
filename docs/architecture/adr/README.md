@@ -45,3 +45,4 @@ project was first built; their Date is the date they were recorded.
 | [0007](0007-keep-the-project-small-and-trust-local-input.md) | Keep the project small and trust local input                             | Accepted |
 | [0008](0008-quality-gates.md)                                | Gate changes with Biome, Stylelint, Fallow, mutants and end-to-end tests | Accepted |
 | [0009](0009-organize-code-by-feature.md)                     | Organize code by feature with a small DDD subset                         | Accepted |
+| [0010](0010-limit-file-size-and-fixed-waits.md)              | Limit file size and fixed waits with Biome                               | Accepted |
