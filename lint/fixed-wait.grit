@@ -1,4 +1,4 @@
-// Fails on a fixed wait in a test. biome.json picks the test files. A wait that
+// Fails on a fixed wait in a test. biome.jsonc picks the test files. A wait that
 // has to stay gives its reason in the comment the message shows; Biome rejects
 // that comment without a reason. setTimeout(resolve, 0) only lets pending work
 // finish, so it isn't a fixed wait.

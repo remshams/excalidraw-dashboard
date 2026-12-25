@@ -65,6 +65,8 @@
 					"style": {
 						"noExcessiveLinesPerFile": {
 							"level": "error",
+							// Don't split a test file just to get below this limit. If it mixes several
+							// features, split it by feature. If it covers a single one, raise the limit.
 							"options": { "maxLines": 1500 }
 						}
 					}
