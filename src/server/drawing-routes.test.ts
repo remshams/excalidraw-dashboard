@@ -13,7 +13,10 @@ import {
 } from "./test-api.ts";
 
 setUpTestApi();
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+	vi.restoreAllMocks();
+	vi.useRealTimers();
+});
 
 /** Bytes that start like a PNG; the server checks only the Content-Type. */
 const png = (fill = 1, size = 16) =>
@@ -239,8 +242,9 @@ describe("drawing previews API", () => {
 
 	it("replaces a preview with a new version", async () => {
 		const { id } = await create("Plan");
+		vi.setSystemTime("2026-01-01T10:00:00.000Z");
 		const first: DrawingSummary = await (await putPreview(id, png(1))).json();
-		await new Promise((resolve) => setTimeout(resolve, 5));
+		vi.setSystemTime("2026-01-01T10:00:00.001Z");
 
 		const second: DrawingSummary = await (await putPreview(id, png(2))).json();
 
