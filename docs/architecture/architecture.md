@@ -723,11 +723,13 @@ Vitest runs three projects from [`vite.config.ts`](../../vite.config.ts):
   `exportToBlob` mocked.
 
 `pnpm check` runs the typecheck, Biome lint and formatting, a Stylelint check
-that CSS modules use the design tokens, a limit of 500 words on `AGENTS.md`,
-Vitest, the production build and the Fallow gates: dead code, duplicates, zone
-boundaries and health with a CRAP limit of 12. For health, `pnpm coverage` first writes
+that CSS modules use the design tokens, Vitest, the production build and the
+Fallow gates: dead code, duplicates, zone boundaries and health with a CRAP
+limit of 12. For health, `pnpm coverage` first writes
 `coverage/coverage-final.json`, which Fallow reads for the CRAP scores.
-[ADR 0008](adr/0008-quality-gates.md) records these gates.
+[ADR 0008](adr/0008-quality-gates.md) records these gates. `pnpm check` also
+fails when `AGENTS.md` has 500 words or more, because every agent session loads
+it.
 
 Biome also limits a source file to 800 lines, or 1,500 in tests, and rejects a
 fixed wait in a test unless a comment gives the reason. The wait rule is a Biome
