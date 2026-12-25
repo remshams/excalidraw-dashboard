@@ -125,8 +125,9 @@ import nothing from `src/`. The client and the server import `shared` through
 the `#shared/*` subpath import in [`package.json`](../../package.json), such as
 `#shared/tags.ts`. Node, TypeScript, Vite, Vitest and Fallow all resolve it from
 that one entry, so the server still runs its TypeScript without a build. Biome's
-`noRestrictedImports` rule rejects a relative import of `shared`. Imports
-inside the client stay relative, so they show where a feature lives. The code is
+`noRestrictedImports` rule rejects a relative import of `shared` and repeats the
+main zone rules with a message that names the fix. Imports inside the client stay
+relative, so they show where a feature lives. The code is
 split by feature with a small subset of DDD
 ([ADR 0009](adr/0009-organize-code-by-feature.md)).
 
