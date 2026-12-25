@@ -1,0 +1,15 @@
+// Fails on a fixed wait in a test. biome.json picks the test files. A wait that
+// has to stay gives its reason in the comment the message shows; Biome rejects
+// that comment without a reason. setTimeout(resolve, 0) only lets pending work
+// finish, so it isn't a fixed wait.
+language js
+
+or {
+	`$_.waitForTimeout($...)`,
+	`setTimeout($_, $delay)` where { $delay <: not `0` },
+	`$_.setTimeout($_, $delay)` where { $delay <: not `0` },
+	// setTimeout from node:timers/promises takes the delay first.
+	`setTimeout($delay)` where { $delay <: r"[1-9][0-9_]*" }
+} as $wait where {
+	register_diagnostic(span=$wait, message="This test waits a fixed time. Wait for an event or a condition, or control the clock with vi.useFakeTimers() or vi.setSystemTime(). If the time itself is what the test needs, such as to show that nothing happens, put this comment on the line above: // biome-ignore lint/plugin/fixed-wait: <reason>", severity="error")
+}
