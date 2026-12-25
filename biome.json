@@ -24,6 +24,10 @@
 		"rules": {
 			"preset": "recommended",
 			"style": {
+				"noExcessiveLinesPerFile": {
+					"level": "error",
+					"options": { "maxLines": 800 }
+				},
 				"noRestrictedImports": {
 					"level": "error",
 					"options": {
@@ -41,6 +45,22 @@
 			"react": "recommended"
 		}
 	},
+	"overrides": [
+		{
+			"includes": ["**/*.test.ts", "**/*.test.tsx", "**/test-*.ts", "e2e/**"],
+			"plugins": ["./lint/fixed-wait.grit"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noExcessiveLinesPerFile": {
+							"level": "error",
+							"options": { "maxLines": 1500 }
+						}
+					}
+				}
+			}
+		}
+	],
 	"css": {
 		"parser": {
 			"cssModules": true
